@@ -1,1 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Surprise For You</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #ffe6ef 0%, #fff5f8 50%, #ffd6e5 100%);
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --pink-primary: #ff5c8a;
+      --pink-dark: #d6336c;
+      --pink-soft: #ffe3ec;
+      --text-main: #4a2535;
+      --text-muted: #8c5a6e;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: 0 18px 40px rgba(214, 51, 108, 0.14);
+      text-align: center;
+      backdrop-filter: blur(10px);
+      border: 2px solid #fff;
+      transition: all 0.35s ease;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      color: var(--pink-dark);
+      margin-bottom: 6px;
+    }
+
+    p.subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* --- HEART PHOTO FRAME --- */
+    .heart-frame {
+      width: 120px;
+      height: 110px;
+      margin: 0 auto 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .heart-frame img {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 4px solid var(--pink-primary);
+      box-shadow: 0 8px 18px rgba(255, 92, 138, 0.25);
+    }
+
+    .heart-badge {
+      position: absolute;
+      bottom: -4px;
+      right: 4px;
+      background: var(--pink-primary);
+      color: #fff;
+      font-size: 0.85rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    /* --- PIN DISPLAY & KEYPAD --- */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--pink-primary);
+      background: transparent;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .dot.filled {
+      background: var(--pink-primary);
+      transform: scale(1.15);
+    }
+
+    .pin-status {
+      min-height: 22px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--pink-dark);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 260px;
+      margin: 0 auto 18px;
+    }
+
+    .key-btn {
+      background: var(--pink-soft);
+      border: none;
+      border-radius: 16px;
+      padding: 14px 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+
+    .key-btn:hover {
+      background: #ffd0e0;
+    }
+
+    .key-btn:active {
+      transform: scale(0.94);
+    }
+
+    .key-btn.action {
+      font-size: 0.9rem;
+      color: var(--pink-dark);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 16px;
+      background: var(--pink-primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 92, 138, 0.3);
+      transition: opacity 0.25s ease, transform 0.15s ease;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .primary-btn:not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    /* --- GIFT BOXES SCREEN --- */
+    .gift-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .gift-card {
+      background: linear-gradient(135deg, #fff0f5, #ffe3ec);
+      border: 2px solid #ffc2d4;
+      border-radius: 20px;
+      padding: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gift-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(255, 92, 138, 0.18);
+    }
+
+    .gift-icon {
+      font-size: 2.1rem;
+      background: #fff;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gift-info h3 {
+      font-size: 1rem;
+      color: var(--pink-dark);
+      margin-bottom: 3px;
+    }
+
+    .gift-info span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* --- SURPRISE DETAIL VIEWS --- */
+    .surprise-box {
+      background: #fff8fa;
+      border: 1.5px solid #ffd6e5;
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin: 16px 0;
+    }
+
+    .tulip-bouquet {
+      font-size: 3.4rem;
+      margin-bottom: 10px;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .sweet-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    /* Vinyl / Playlist */
+    .vinyl-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .album-art {
+      width: 82px;
+      height: 82px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff8fab, #fb6f92);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 8px 16px rgba(251, 111, 146, 0.3);
+    }
+
+    .vinyl-disc {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff8fab 18%, #2b2d42 20%, #1a1a2e 65%, #3a3a52 100%);
+      animation: spin 5s linear infinite;
+      border: 3px solid #fff;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .track-list {
+      text-align: left;
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    .track-list li {
+      padding: 8px 10px;
+      border-bottom: 1px dashed #ffd6e5;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .track-list li:last-child {
+      border-bottom: none;
+    }
+
+    /* Letter */
+    .letter-text {
+      text-align: left;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    .back-btn {
+      background: transparent;
+      border: 1.5px solid var(--pink-primary);
+      color: var(--pink-dark);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .music-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #ffc2d4;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--pink-dark);
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TUKAR FAIL LAGU DI SINI (letak fail mp3 dalam folder yang sama) -->
+  <audio id="bgMusic" loop>
+    <source src="lagu.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div class="container">
+    <!-- Kawalan Muzik Latar -->
+    <div class="music-pill" onclick="toggleMusic()">
+      <span id="musicIcon">🎵</span>
+      <span id="musicLabel">Tap to play song</span>
+    </div>
+
+    <!-- SCREEN 1: SECRET PIN -->
+    <div id="screen-pin" class="screen active">
+      <div class="heart-frame">
+        <!-- TUKAR GAMBAR DI SINI -->
+        <img src="gambar.jpg" />
+        <div class="heart-badge">♥</div>
+      </div>
+
+      <h1>Enter Secret Code</h1>
+      <p class="subtitle">Hint: Tarikh istimewa kita (4 digit)</p>
+
+      <div class="pin-dots" id="pinDots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="pin-status" id="pinStatus"></div>
+
+      <div class="keypad">
+        <button class="key-btn" onclick="pressKey('1')">1</button>
+        <button class="key-btn" onclick="pressKey('2')">2</button>
+        <button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button>
+        <button class="key-btn" onclick="pressKey('5')">5</button>
+        <button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button>
+        <button class="key-btn" onclick="pressKey('8')">8</button>
+        <button class="key-btn" onclick="pressKey('9')">9</button>
+        <button class="key-btn action" onclick="clearPin()">Clear</button>
+        <button class="key-btn" onclick="pressKey('0')">0</button>
+        <button class="key-btn action" onclick="backspacePin()">⌫</button>
+      </div>
+
+      <button class="primary-btn" id="nextBtn" disabled onclick="goToScreen('screen-gifts')">
+        Next →
+      </button>
+    </div>
+
+    <!-- SCREEN 2: GIFT BOXES -->
+    <div id="screen-gifts" class="screen">
+      <h1>You unlocked it! 🎉</h1>
+      <p class="subtitle">Pilih satu kotak kejutan di bawah</p>
+
+      <div class="gift-grid">
+        <div class="gift-card" onclick="goToScreen('screen-tulips')">
+          <div class="gift-icon">🌷</div>
+          <div class="gift-info">
+            <h3>Gift #1: For You</h3>
+            <span>Sejambak bunga & nota kecil</span>
+          </div>
+        </div>
+
+        <div class="gift-card" onclick="goToScreen('screen-playlist')">
+          <div class="gift-icon">💿</div>
+          <div class="gift-info">
+            <h3>Gift #2: Our Soundtrack</h3>
+            <span>Lagu-lagu yang ingatkan aku pada kau</span>
+          </div>
+        </div>
+
+        <div class="gift-card" onclick="goToScreen('screen-letter')">
+          <div class="gift-icon">💌</div>
+          <div class="gift-info">
+            <h3>Gift #3: Read Me</h3>
+            <span>Sepucuk surat khas dari hati</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3A: FAVORITE TULIPS -->
+    <div id="screen-tulips" class="screen">
+      <h1>Your Favorite Tulips 🌷</h1>
+      <p class="subtitle">Bunga digital yang takkan pernah layu</p>
+
+      <div class="surprise-box">
+        <div class="tulip-bouquet">💐🌷🌷🌷💐</div>
+        <p style="font-size: 0.9rem; line-height: 1.5;">
+          Setiap kelopak ni bawa doa supaya hari-hari kau sentiasa tenang, ceria, dan penuh senyuman.
+        </p>
+        <div class="sweet-tags">
+          <span class="tag">Always proud of you</span>
+          <span class="tag">My favorite person</span>
+          <span class="tag">Stay happy ✨</span>
+          <span class="tag">You matter</span>
+        </div>
+      </div>
+
+      <button class="back-btn" onclick="goToScreen('screen-gifts')">← Kembali ke Kotak Hadiah</button>
+    </div>
+
+    <!-- SCREEN 3B: PLAYLIST -->
+    <div id="screen-playlist" class="screen">
+      <h1>A Playlist Made For You 🎶</h1>
+      <p class="subtitle">Lagu yang selalu buat aku teringat dekat kau</p>
+
+      <div class="surprise-box">
+        <div class="vinyl-wrap">
+          <div class="album-art">🎧</div>
+          <div class="vinyl-disc"></div>
+        </div>
+
+        <ul class="track-list">
+          <li><span>1. Glue Song – beabadoobee</span><span>02:15</span></li>
+          <li><span>2. Soft Spot – keshi</span><span>03:24</span></li>
+          <li><span>3. Who Knows – Daniel Caesar</span><span>03:45</span></li>
+          <li><span>4. Could It Be – Raisa</span><span>04:12</span></li>
+        </ul>
+      </div>
+
+      <button class="back-btn" onclick="goToScreen('screen-gifts')">← Kembali ke Kotak Hadiah</button>
+    </div>
+
+    <!-- SCREEN 3C: LETTER -->
+    <div id="screen-letter" class="screen">
+      <h1>A Letter From My Heart 💌</h1>
+      <p class="subtitle">Terima kasih sebab sentiasa ada</p>
+
+      <div class="surprise-box">
+        <div class="letter-text">Hai awak,
+
+Selamat hari istimewa! Aku buat laman web kecil ni khas untuk kau sebagai tanda penghargaan sebab selalu menceriakan hari-hari aku.
+
+Semoga segala urusan kau dipermudahkan, tercapai semua impian, dan sentiasa dikelilingi perkara yang baik-baik.
+
+I'm always rooting for you! ♥</div>
+      </div>
+
+      <button class="back-btn" onclick="goToScreen('screen-gifts')">← Kembali ke Kotak Hadiah</button>
+    </div>
+  </div>
+
+  <script>
+    // TUKAR KOD PIN RAHSIA DI SINI (4 digit)
+    const SECRET_PIN = "1911";
+    let currentInput = "";
+
+    const dots = document.querySelectorAll(".dot");
+    const statusEl = document.getElementById("pinStatus");
+    const nextBtn = document.getElementById("nextBtn");
+    const bgMusic = document.getElementById("bgMusic");
+    const musicLabel = document.getElementById("musicLabel");
+    let isPlaying = false;
+
+    function updateDots() {
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < currentInput.length);
+      });
+    }
+
+    function pressKey(num) {
+      if (currentInput.length >= 4) return;
+      currentInput += num;
+      updateDots();
+
+      if (currentInput.length === 4) {
+        if (currentInput === SECRET_PIN) {
+          statusEl.textContent = "Unlocked! ♥ Tekan Next";
+          statusEl.style.color = "#2b9348";
+          nextBtn.disabled = false;
+          tryAutoPlayMusic();
+        } else {
+          statusEl.textContent = "Kod salah, cuba lagi!";
+          statusEl.style.color = "#d6336c";
+          nextBtn.disabled = true;
+          setTimeout(() => {
+            currentInput = "";
+            updateDots();
+          }, 600);
+        }
+      } else {
+        statusEl.textContent = "";
+      }
+    }
+
+    function backspacePin() {
+      currentInput = currentInput.slice(0, -1);
+      nextBtn.disabled = true;
+      statusEl.textContent = "";
+      updateDots();
+    }
+
+    function clearPin() {
+      currentInput = "";
+      nextBtn.disabled = true;
+      statusEl.textContent = "";
+      updateDots();
+    }
+
+    function goToScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+    }
+
+    function tryAutoPlayMusic() {
+      if (!isPlaying) {
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          musicLabel.textContent = "Playing song...";
+        }).catch(() => {});
+      }
+    }
+
+    function toggleMusic() {
+      if (isPlaying) {
+        bgMusic.pause();
+        isPlaying = false;
+        musicLabel.textContent = "Paused (tap to play)";
+      } else {
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          musicLabel.textContent = "Playing song...";
+        }).catch(() => {
+          musicLabel.textContent = "Letak fail lagu.mp3 dulu";
+        });
+      }
+    }
+  </script>
+</body>
+</html>
